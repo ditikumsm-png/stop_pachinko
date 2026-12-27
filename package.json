@@ -1,0 +1,10 @@
+{
+  "name": "stop-pachinko",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Two-person daily gambling recovery tracker",
+  "scripts": {
+    "deploy": "firebase deploy --only hosting,firestore:rules",
+    "deploy:hosting": "firebase deploy --only hosting"
+  }
+}

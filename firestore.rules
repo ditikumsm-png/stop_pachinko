@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // 下の2つを public/config.js と同じメールアドレスに置き換えてください。
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == 'admin@example.com';
+    }
+    function isFriend() {
+      return signedIn() && request.auth.token.email == 'friend@example.com';
+    }
+    function allowedUser() {
+      return isAdmin() || isFriend();
+    }
+
+    match /users/{uid} {
+      allow get, list: if allowedUser();
+      // 各自が自分のプロフィールだけ登録・更新できます。
+      allow create, update: if allowedUser()
+        && request.auth.uid == uid
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if false;
+    }
+
+    match /entries/{entryId} {
+      // 登録済みの2アカウントは、お互いの記録を閲覧できます。
+      allow get, list: if allowedUser();
+
+      // メンバーは自分の記録だけ作成可能。管理者は二人分を作成可能。
+      allow create: if allowedUser()
+        && (isAdmin() || request.resource.data.ownerUid == request.auth.uid)
+        && validEntry();
+
+      // メンバーは自分の記録だけ編集可能。管理者は二人分を編集可能。
+      allow update: if allowedUser()
+        && (isAdmin() || resource.data.ownerUid == request.auth.uid)
+        && (isAdmin() || request.resource.data.ownerUid == resource.data.ownerUid)
+        && validEntry();
+
+      // 削除は管理者のみ。
+      allow delete: if isAdmin();
+    }
+
+    function validEntry() {
+      return request.resource.data.ownerUid is string
+        && request.resource.data.ownerName is string
+        && request.resource.data.ownerEmail is string
+        && request.resource.data.date is string
+        && request.resource.data.urge is int
+        && request.resource.data.urge >= 0
+        && request.resource.data.urge <= 3
+        && request.resource.data.attendance in ['not_went', 'went']
+        && request.resource.data.invested is number
+        && request.resource.data.invested >= 0
+        && request.resource.data.invested <= 100000000
+        && request.resource.data.recovered is number
+        && request.resource.data.recovered >= 0
+        && request.resource.data.recovered <= 100000000
+        && request.resource.data.net is number
+        && request.resource.data.net == request.resource.data.recovered - request.resource.data.invested
+        && request.resource.data.note is string;
+    }
+  }
+}
