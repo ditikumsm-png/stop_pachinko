@@ -1,1 +1,519 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="description" content="二人で毎日の衝動と行動、お金の記録を共有する STOP PACHINKO">
+  <title>STOP PACHINKO</title>
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#0d1522; --panel:#152235; --panel2:#1b2b41; --line:#2b3d55;
+      --text:#eef4fb; --muted:#9fb0c4; --mint:#67d6b0; --mint2:#173d38;
+      --red:#ff7777; --red2:#47272d; --amber:#ffc66d; --blue:#8bbcff;
+      --radius:20px; --shadow:0 16px 42px rgba(0,0,0,.22);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at top,#172942 0%,var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;min-height:100vh}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .wrap{max-width:1050px;margin:0 auto;padding:20px 16px 60px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 22px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#73e0bd,#318d83);display:grid;place-items:center;color:#071b1a;font-weight:900;font-size:20px;box-shadow:0 8px 22px #173e3b}
+    h1{font-size:19px;letter-spacing:.12em;margin:0}
+    .tagline{font-size:11px;color:var(--muted);margin-top:3px}
+    .userbox{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+    .avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--panel2)}
+    .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;font-weight:700}
+    .btn.primary{background:var(--mint);color:#08221d;border:0}
+    .btn.ghost{background:transparent}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .nav{display:flex;gap:8px;padding:5px;background:#101c2c;border:1px solid var(--line);border-radius:15px;margin-bottom:18px}
+    .nav button{flex:1;border:0;border-radius:11px;background:transparent;color:var(--muted);padding:11px 8px;font-weight:700}
+    .nav button.active{background:var(--panel2);color:var(--text);box-shadow:0 3px 12px #0003}
+    .hero{padding:22px;border:1px solid #315064;border-radius:var(--radius);background:linear-gradient(120deg,#1b3944,#17283b 62%,#202c45);box-shadow:var(--shadow);margin-bottom:18px}
+    .eyebrow{color:var(--mint);font-size:11px;font-weight:800;letter-spacing:.16em}
+    .hero h2{font-size:25px;margin:8px 0 6px;line-height:1.35}
+    .hero p{color:#b6c6d8;margin:0;font-size:13px;line-height:1.7}
+    .grid{display:grid;gap:14px}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+    .stat{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}
+    .stat .name{font-weight:800;font-size:14px;margin-bottom:10px}
+    .stat .small{font-size:11px;color:var(--muted)}
+    .stat .big{font-size:25px;font-weight:900;letter-spacing:-.04em;margin:4px 0}
+    .stat .row{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:11px;color:var(--muted)}
+    .two{grid-template-columns:minmax(0,1.08fr) minmax(270px,.92fr);align-items:start}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px;min-width:0}
+    .panel h3{font-size:16px;margin:0 0 5px}
+    .sub{font-size:12px;color:var(--muted);line-height:1.65;margin:0 0 16px}
+    .field{margin:16px 0}
+    .label{display:block;font-size:12px;font-weight:800;margin-bottom:9px}
+    .date-input,.number-input,.text-input,.select-input,.note-input{width:100%;background:#0f1a29;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}
+    .date-input:focus,.number-input:focus,.text-input:focus,.select-input:focus,.note-input:focus{border-color:var(--mint)}
+    .note-input{min-height:76px;resize:vertical}
+    .choice-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .choice{border:1px solid var(--line);background:#101c2c;color:var(--text);border-radius:14px;padding:12px 5px;text-align:center;min-height:75px}
+    .choice .emoji{display:block;font-size:22px;margin-bottom:5px}
+    .choice .choice-label{font-size:11px;color:var(--muted)}
+    .choice.selected{border-color:var(--mint);background:var(--mint2);box-shadow:inset 0 0 0 1px var(--mint)}
+    .attendance{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .attendance button{border:1px solid var(--line);background:#101c2c;color:var(--text);border-radius:13px;padding:14px 8px;font-weight:800}
+    .attendance button.selected.no{border-color:var(--mint);background:var(--mint2)}
+    .attendance button.selected.yes{border-color:var(--red);background:var(--red2)}
+    .amounts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .amounts .label{font-size:11px}
+    .hint{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.6}
+    .save-row{display:flex;align-items:center;gap:10px;margin-top:18px}
+    .save-row .btn{flex:1}
+    .message{font-size:12px;color:var(--mint);min-height:18px;margin-top:8px}
+    .message.error{color:var(--red)}
+    .net-box{border-radius:15px;background:#101c2c;border:1px solid var(--line);padding:15px;margin-top:13px}
+    .net-box .value{font-size:25px;font-weight:900;margin-top:4px}
+    .positive{color:var(--mint)!important}.negative{color:var(--red)!important}.muted{color:var(--muted)}
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;background:#23384d;color:#c6d7e8;font-size:10px;font-weight:800}
+    .badge.green{background:#173c35;color:#8fe4c5}.badge.red{background:#492a31;color:#ffaaaa}.badge.amber{background:#493a22;color:#ffda9b}
+    .list{display:grid;gap:9px}
+    .record{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:#101c2c;border:1px solid var(--line);border-radius:13px;padding:12px}
+    .record-title{font-size:12px;font-weight:800}
+    .record-meta{font-size:10px;color:var(--muted);margin-top:4px}
+    .record-money{text-align:right;font-weight:900;font-size:13px}
+    .record-actions{display:flex;gap:6px;margin-top:7px}
+    .mini-btn{font-size:10px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+    .empty{padding:20px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:13px}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+    .toolbar .select-input,.toolbar .date-input{width:auto;min-width:145px}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .weekday{text-align:center;color:var(--muted);font-size:10px;padding:6px 0}
+    .day{min-height:65px;background:#101c2c;border:1px solid var(--line);border-radius:10px;padding:7px 5px;font-size:11px}
+    .day.dim{opacity:.35}.day.today{border-color:var(--blue)}
+    .day-num{font-weight:800}.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:8px}
+    .dot{width:9px;height:9px;border-radius:50%;background:#627187}.dot.no{background:var(--mint)}.dot.yes{background:var(--red)}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:12px}
+    .legend span{display:flex;align-items:center;gap:5px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:620px;font-size:11px}
+    th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+    th{color:var(--muted);font-weight:700}
+    .login{max-width:440px;margin:10vh auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow);text-align:center}
+    .login .logo{margin:0 auto 15px;width:58px;height:58px;font-size:25px}
+    .login h2{font-size:22px;margin:0 0 7px}
+    .login p{font-size:12px;color:var(--muted);line-height:1.8;margin:0 0 22px}
+    .login .btn{width:100%;padding:14px}
+    .setup{max-width:760px;margin:30px auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;line-height:1.7}
+    .setup code{display:block;background:#0b1320;padding:12px;border-radius:10px;overflow-wrap:anywhere;font-size:12px;color:#a9e7d3}
+    .footer{text-align:center;color:#6f8298;font-size:10px;padding:24px 0 0}
+    .notice{background:#2a251b;border:1px solid #69552f;color:#f5d69d;padding:12px;border-radius:12px;font-size:11px;line-height:1.65;margin-bottom:14px}
+    @media(max-width:720px){
+      .wrap{padding:14px 12px 40px}.topbar{align-items:flex-start}.userbox .user-name{display:none}
+      .two{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.hero{padding:18px}.hero h2{font-size:22px}
+      .panel{padding:15px}.stat{padding:13px}.stat .big{font-size:21px}
+      .day{min-height:55px;padding:6px 3px}.choice{min-height:69px}
+    }
+    @media(max-width:390px){.choice-grid{gap:5px}.choice .choice-label{font-size:10px}.nav button{font-size:11px;padding:10px 4px}}
+  </style>
+</head>
+<body>
+  <main id="app" class="wrap">
+    <div class="login"><div class="logo">S</div><h2>STOP PACHINKO</h2><p>二人で記録して、衝動とお金を見える化。</p>読み込み中…</div>
+  </main>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult,
+      onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+    import { firebaseConfig, ADMIN_EMAIL, FRIEND_EMAIL } from "./config.js";
+
+    const root = document.getElementById("app");
+    const ready = firebaseConfig && firebaseConfig.apiKey &&
+      firebaseConfig.apiKey !== "YOUR_API_KEY" &&
+      firebaseConfig.projectId && firebaseConfig.projectId !== "YOUR_PROJECT_ID" &&
+      ADMIN_EMAIL !== "admin@example.com" && FRIEND_EMAIL !== "friend@example.com";
+
+    if (!ready) {
+      root.innerHTML = `
+        <section class="setup">
+          <div class="eyebrow">SETUP REQUIRED</div>
+          <h2>STOP PACHINKO の初期設定が必要です</h2>
+          <p>このサイトを二人で共有するには、Firebase の設定と二人の Google メールアドレス登録が必要です。</p>
+          <ol>
+            <li><b>public/config.js</b> に Firebase の Web アプリ設定を入力</li>
+            <li>同じファイルの <b>ADMIN_EMAIL</b> と <b>FRIEND_EMAIL</b> を設定</li>
+            <li><b>firestore.rules</b> のメールアドレスも同じものに変更</li>
+            <li>README_JP.md の手順で Firebase に公開</li>
+          </ol>
+          <p class="muted">セットアップ方法は ZIP 内の README_JP.md にまとめています。</p>
+        </section>`;
+    } else {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      auth.languageCode = "ja";
+      const provider = new GoogleAuthProvider();
+
+      let currentUser = null;
+      let users = [];
+      let entries = [];
+      let activeTab = "home";
+      let selectedDate = localDateString();
+      let selectedMonth = selectedDate.slice(0,7);
+      let selectedOwnerUid = "";
+      let selectedUrge = null;
+      let selectedAttendance = "";
+      let usersReady = false;
+      let entriesReady = false;
+      let dataUnsubs = [];
+      let lastSavedMessage = "";
+
+      const adminEmail = ADMIN_EMAIL.trim().toLowerCase();
+      const friendEmail = FRIEND_EMAIL.trim().toLowerCase();
+      const isAdmin = () => !!currentUser && currentUser.email.toLowerCase() === adminEmail;
+      const isAllowed = email => [adminEmail, friendEmail].includes((email || "").toLowerCase());
+
+      function localDateString(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth()+1).padStart(2,"0");
+        const d = String(date.getDate()).padStart(2,"0");
+        return `${y}-${m}-${d}`;
+      }
+      function offsetDate(dateString, days) {
+        const [y,m,d] = dateString.split("-").map(Number);
+        const date = new Date(y,m-1,d+days);
+        return localDateString(date);
+      }
+      function formatYen(value) {
+        return new Intl.NumberFormat("ja-JP",{style:"currency",currency:"JPY",maximumFractionDigits:0}).format(Number(value||0));
+      }
+      function formatSigned(value) {
+        const n = Number(value||0);
+        if (n > 0) return "+" + formatYen(n);
+        if (n < 0) return "−" + formatYen(Math.abs(n));
+        return formatYen(0);
+      }
+      function moneyClass(value) { return Number(value||0) < 0 ? "negative" : Number(value||0) > 0 ? "positive" : "muted"; }
+      function esc(value) {
+        return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      }
+      function urgeLabel(level) {
+        return [{emoji:"😌",label:"なし"},{emoji:"🙂",label:"少し"},{emoji:"😣",label:"強い"},{emoji:"🔥",label:"限界"}][Number(level)] || {emoji:"—",label:"未入力"};
+      }
+      function getProfile(uid) { return users.find(u => u.uid === uid); }
+      function getName(uid, fallback="メンバー") {
+        const p = getProfile(uid);
+        const record = entries.find(e => e.ownerUid === uid);
+        return p?.name || record?.ownerName || fallback;
+      }
+      function stopListeners() { dataUnsubs.forEach(fn=>fn()); dataUnsubs=[]; }
+      function showLogin(message="Googleアカウントでログインしてください。") {
+        root.innerHTML = `
+          <section class="login">
+            <div class="logo">S</div>
+            <div class="eyebrow">TWO-PERSON CHALLENGE</div>
+            <h2>STOP PACHINKO</h2>
+            <p>行きたい気持ち、実際の行動、使った金額。<br>毎日の記録を二人で共有しよう。</p>
+            <div class="notice">${esc(message)}</div>
+            <button class="btn primary" id="loginBtn">Googleでログイン</button>
+            <p style="margin-top:15px;font-size:10px">登録された2つのGoogleアカウントのみ利用できます。</p>
+          </section>`;
+        document.getElementById("loginBtn").addEventListener("click", async()=>{
+          try { await signInWithRedirect(auth,provider); }
+          catch(e) { alert("ログインを開始できませんでした："+e.message); }
+        });
+      }
+      function showSetupError(message) {
+        root.innerHTML = `<section class="setup"><h2>ログインできませんでした</h2><p>${esc(message)}</p><button class="btn" id="retryBtn">ログイン画面へ</button></section>`;
+        document.getElementById("retryBtn")?.addEventListener("click",()=>showLogin());
+      }
+      function startListeners() {
+        stopListeners();
+        usersReady = false; entriesReady = false;
+        dataUnsubs.push(onSnapshot(collection(db,"users"), snap=>{
+          const firstUsersSnapshot = !usersReady;
+          const previousCount = users.length;
+          users = snap.docs.map(d=>({uid:d.id,...d.data()}));
+          usersReady = true;
+          if (!selectedOwnerUid || !users.some(u=>u.uid===selectedOwnerUid)) selectedOwnerUid = currentUser.uid;
+          // 初回読み込み、または友達が初めて登録されたときだけフォームを更新。
+          if ((firstUsersSnapshot || users.length !== previousCount) && document.getElementById("formArea")) renderForm();
+          renderData();
+        }, err=>showToast("ユーザー情報を読み込めません："+err.message,true)));
+        dataUnsubs.push(onSnapshot(collection(db,"entries"), snap=>{
+          const firstEntriesSnapshot = !entriesReady;
+          entries = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+          entriesReady = true;
+          // 初回だけ既存の当日記録をフォームへ反映する。
+          if (firstEntriesSnapshot && document.getElementById("formArea")) renderForm();
+          renderData();
+        }, err=>showToast("記録を読み込めません："+err.message,true)));
+      }
+      function showToast(message,error=false) {
+        const el = document.getElementById("globalMessage");
+        if (el) { el.textContent = message; el.className = "message"+(error?" error":""); }
+      }
+      function renderShell() {
+        const photo = currentUser.photoURL ? `<img class="avatar" src="${esc(currentUser.photoURL)}" alt="">` : `<div class="avatar"></div>`;
+        root.innerHTML = `
+          <header class="topbar">
+            <div class="brand"><div class="logo">S</div><div><h1>STOP PACHINKO</h1><div class="tagline">二人で記録して、衝動を見える化。</div></div></div>
+            <div class="userbox">${photo}<span class="user-name">${esc(currentUser.displayName || currentUser.email)}</span><span class="badge ${isAdmin()?"green":""}">${isAdmin()?"管理者":"メンバー"}</span><button class="btn ghost" id="logoutBtn">ログアウト</button></div>
+          </header>
+          <nav class="nav">
+            <button data-tab="home" class="active">今日の記録</button>
+            <button data-tab="calendar">カレンダー</button>
+            <button data-tab="history">履歴・収支</button>
+          </nav>
+          <section id="tab-home" class="tab-panel active">
+            <div class="hero"><div class="eyebrow">ONE DAY AT A TIME</div><h2>今日の自分を、正直に記録しよう。</h2><p>行きたい気持ちが強かった日も、行ってしまった日も、記録できたことが次の対策につながる。失敗を隠さず、責めずに残そう。</p></div>
+            <div id="statsArea" class="grid stats"></div>
+            <div class="grid two">
+              <section class="panel"><div id="formArea"></div></section>
+              <section class="panel"><h3>最近の記録</h3><p class="sub">二人の最新の記録を表示します。</p><div id="recentArea" class="list"></div><div id="globalMessage" class="message"></div></section>
+            </div>
+          </section>
+          <section id="tab-calendar" class="tab-panel">
+            <section class="panel"><h3>記録カレンダー</h3><p class="sub">緑は行かなかった日、赤は行った日。空白は未入力です。</p><div class="toolbar"><input id="calendarMonth" class="date-input" type="month" value="${selectedMonth}"><select id="calendarPerson" class="select-input"></select></div><div id="calendarArea"></div><div class="legend"><span><i class="dot no"></i>行かなかった</span><span><i class="dot yes"></i>行った</span><span><i class="dot"></i>未入力</span></div></section>
+          </section>
+          <section id="tab-history" class="tab-panel">
+            <section class="panel"><h3>履歴・収支</h3><p class="sub">投資額と回収額から、その日の収支と累計を自動計算します。</p><div class="toolbar"><select id="historyPerson" class="select-input"></select><input id="historyMonth" class="date-input" type="month" value="${selectedMonth}"></div><div id="historyTotals"></div><div class="table-wrap" id="historyArea"></div></section>
+          </section>
+          <div class="footer">STOP PACHINKO · 自分を責めず、事実を記録する。</div>`;
+        document.getElementById("logoutBtn").addEventListener("click",async()=>{stopListeners();await signOut(auth);});
+        root.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.tab)));
+        document.getElementById("calendarMonth").addEventListener("change",e=>{selectedMonth=e.target.value||localDateString().slice(0,7);renderCalendar();});
+        document.getElementById("calendarPerson").addEventListener("change",renderCalendar);
+        document.getElementById("historyMonth").addEventListener("change",e=>{selectedMonth=e.target.value||localDateString().slice(0,7);renderHistory();});
+        document.getElementById("historyPerson").addEventListener("change",renderHistory);
+        renderForm();
+      }
+      function switchTab(tab) {
+        activeTab = tab;
+        root.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+        root.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===`tab-${tab}`));
+        if (tab==="calendar") renderCalendar();
+        if (tab==="history") renderHistory();
+      }
+      function renderForm() {
+        const area = document.getElementById("formArea");
+        if (!area || !currentUser) return;
+        if (!selectedOwnerUid) selectedOwnerUid=currentUser.uid;
+        const existing = entries.find(e=>e.ownerUid===selectedOwnerUid && e.date===selectedDate);
+        selectedUrge = existing ? Number(existing.urge) : null;
+        selectedAttendance = existing ? existing.attendance : "";
+        const profileOptions = users.map(u=>`<option value="${esc(u.uid)}" ${u.uid===selectedOwnerUid?"selected":""}>${esc(u.name||u.email||"メンバー")}</option>`).join("");
+        const ownerSelect = isAdmin() ? `
+          <div class="field"><label class="label">記録する人</label><select id="ownerSelect" class="select-input">${profileOptions}</select>
+          ${users.length<2?'<div class="hint">友達が初めてGoogleログインすると、ここに記録対象として表示されます。</div>':''}</div>` : "";
+        const canEdit = isAdmin() || selectedOwnerUid===currentUser.uid;
+        area.innerHTML = `
+          <h3>毎日のチェックイン</h3><p class="sub">1日1回、気持ちと行動を記録。あとから修正もできます。</p>
+          ${ownerSelect}
+          <form id="entryForm">
+            <div class="field"><label class="label" for="entryDate">記録する日</label><input id="entryDate" class="date-input" type="date" value="${selectedDate}" required></div>
+            <div class="field"><span class="label">パチンコに行きたい気持ちは？</span>
+              <div class="choice-grid">
+                ${[{e:"😌",l:"なし",v:0},{e:"🙂",l:"少し",v:1},{e:"😣",l:"強い",v:2},{e:"🔥",l:"限界",v:3}].map(x=>`<button type="button" class="choice ${selectedUrge===x.v?"selected":""}" data-urge="${x.v}"><span class="emoji">${x.e}</span><span class="choice-label">${x.l}</span></button>`).join("")}
+              </div>
+            </div>
+            <div class="field"><span class="label">今日、パチンコに行った？</span>
+              <div class="attendance">
+                <button type="button" class="no ${selectedAttendance==="not_went"?"selected":""}" data-attendance="not_went">🟢 行かなかった</button>
+                <button type="button" class="yes ${selectedAttendance==="went"?"selected":""}" data-attendance="went">🔴 行った</button>
+              </div>
+            </div>
+            <div id="amountArea" class="field" style="display:${selectedAttendance==="went"?"block":"none"}">
+              <span class="label">今日のお金の記録</span>
+              <div class="amounts">
+                <div><label class="label" for="invested">投資金額（円）</label><input class="number-input" id="invested" type="number" min="0" step="1" inputmode="numeric" placeholder="例：10000" value="${existing?.invested ?? ""}"></div>
+                <div><label class="label" for="recovered">回収金額（円）</label><input class="number-input" id="recovered" type="number" min="0" step="1" inputmode="numeric" placeholder="例：3000" value="${existing?.recovered ?? ""}"></div>
+              </div>
+              <div class="hint">投資＝使った金額、回収＝換金・精算した金額。収支は「回収−投資」で計算します。</div>
+            </div>
+            <div class="field"><label class="label" for="note">ひとこと（任意）</label><textarea id="note" class="note-input" maxlength="300" placeholder="行きたくなったきっかけ、行かなかった理由など">${esc(existing?.note||"")}</textarea></div>
+            <div class="save-row"><button class="btn primary" type="submit" ${canEdit?"":"disabled"}>記録を保存する</button><span class="badge">${existing?"記録済み・編集可能":"未記録"}</span></div>
+            <div id="formMessage" class="message">${lastSavedMessage?esc(lastSavedMessage):""}</div>
+          </form>`;
+        document.getElementById("entryDate").addEventListener("change",e=>{
+          selectedDate=e.target.value||localDateString();lastSavedMessage="";renderForm();
+        });
+        document.getElementById("ownerSelect")?.addEventListener("change",e=>{
+          selectedOwnerUid=e.target.value;lastSavedMessage="";renderForm();
+        });
+        area.querySelectorAll("[data-urge]").forEach(btn=>btn.addEventListener("click",()=>{
+          selectedUrge=Number(btn.dataset.urge);
+          area.querySelectorAll("[data-urge]").forEach(b=>b.classList.toggle("selected",b===btn));
+        }));
+        area.querySelectorAll("[data-attendance]").forEach(btn=>btn.addEventListener("click",()=>{
+          selectedAttendance=btn.dataset.attendance;
+          area.querySelectorAll("[data-attendance]").forEach(b=>b.classList.toggle("selected",b===btn));
+          document.getElementById("amountArea").style.display=selectedAttendance==="went"?"block":"none";
+        }));
+        document.getElementById("entryForm").addEventListener("submit",saveEntry);
+      }
+      async function saveEntry(event) {
+        event.preventDefault();
+        const msg=document.getElementById("formMessage");
+        const say=(t,err=false)=>{msg.textContent=t;msg.className="message"+(err?" error":"");};
+        if (selectedUrge===null) return say("行きたい気持ちを選んでください。",true);
+        if (!selectedAttendance) return say("実際に行ったかどうかを選んでください。",true);
+        const date=document.getElementById("entryDate").value;
+        if (!date) return say("日付を選んでください。",true);
+        const targetUid=isAdmin()?selectedOwnerUid:currentUser.uid;
+        if (!isAdmin() && targetUid!==currentUser.uid) return say("自分の記録だけ編集できます。",true);
+        const investedRaw=selectedAttendance==="went"?document.getElementById("invested").value:"0";
+        const recoveredRaw=selectedAttendance==="went"?document.getElementById("recovered").value:"0";
+        if (selectedAttendance==="went" && (investedRaw==="" || recoveredRaw==="")) return say("投資額と回収額を両方入力してください（0円の場合は0）。",true);
+        const invested=Number(investedRaw);
+        const recovered=Number(recoveredRaw);
+        if (![invested,recovered].every(n=>Number.isFinite(n)&&n>=0&&n<=100000000)) return say("金額は0円以上、1億円以下で入力してください。",true);
+        const profile=getProfile(targetUid);
+        const ownerName=profile?.name || (targetUid===currentUser.uid?currentUser.displayName: "友達");
+        const ownerEmail=profile?.email || (targetUid===currentUser.uid?currentUser.email: "");
+        const id=`${targetUid}_${date}`;
+        const old=entries.find(e=>e.id===id);
+        const payload={
+          ownerUid:targetUid,ownerName,ownerEmail,date,urge:selectedUrge,attendance:selectedAttendance,
+          invested,recovered,net:recovered-invested,
+          note:document.getElementById("note").value.trim().slice(0,300),
+          updatedAt:serverTimestamp()
+        };
+        if (!old) payload.createdAt=serverTimestamp();
+        try {
+          await setDoc(doc(db,"entries",id),payload,{merge:true});
+          lastSavedMessage="保存しました。記録してくれてありがとう。";
+          say(lastSavedMessage);
+          renderData();
+        } catch(e) {
+          say("保存できませんでした："+e.message,true);
+        }
+      }
+      function statsFor(uid) {
+        const list=entries.filter(e=>e.ownerUid===uid);
+        const month=list.filter(e=>(e.date||"").startsWith(localDateString().slice(0,7)));
+        const invested=list.reduce((s,e)=>s+Number(e.invested||0),0);
+        const recovered=list.reduce((s,e)=>s+Number(e.recovered||0),0);
+        const monthInvested=month.reduce((s,e)=>s+Number(e.invested||0),0);
+        const monthRecovered=month.reduce((s,e)=>s+Number(e.recovered||0),0);
+        const map=new Map(list.map(e=>[e.date,e]));
+        let cursor=localDateString();
+        if (!map.has(cursor)) cursor=offsetDate(cursor,-1);
+        let streak=0;
+        for(let i=0;i<370;i++){
+          const rec=map.get(cursor);
+          if(!rec || rec.attendance!=="not_went") break;
+          streak++;cursor=offsetDate(cursor,-1);
+        }
+        return {list,invested,recovered,net:recovered-invested,monthInvested,monthRecovered,monthNet:monthRecovered-monthInvested,notWent:list.filter(e=>e.attendance==="not_went").length,streak};
+      }
+      function renderStats() {
+        const area=document.getElementById("statsArea");if(!area)return;
+        const visible=[...users].sort((a,b)=>a.email===adminEmail?-1:b.email===adminEmail?1:0);
+        if(isAdmin() && !visible.some(u=>u.email?.toLowerCase()===friendEmail)) {
+          visible.push({uid:"friend-not-registered",name:"友達（未登録）",email:friendEmail,placeholder:true});
+        }
+        area.innerHTML=visible.map(u=>{
+          const s=u.placeholder?{streak:0,notWent:0,monthNet:0,net:0,invested:0,recovered:0}:statsFor(u.uid);
+          return `<article class="stat">
+            <div class="name">${esc(u.name||u.email||"メンバー")} ${u.placeholder?'<span class="badge amber">未登録</span>':u.email?.toLowerCase()===adminEmail?'<span class="badge green">管理者</span>':'<span class="badge">メンバー</span>'}</div>
+            <div class="small">連続で行かなかった日</div><div class="big">${s.streak}<span style="font-size:12px;color:var(--muted)"> 日</span></div>
+            <div class="row"><span>行かなかった日（累計）</span><b>${s.notWent}日</b></div>
+            <div class="row"><span>今月の収支</span><b class="${moneyClass(s.monthNet)}">${u.placeholder?"—":formatSigned(s.monthNet)}</b></div>
+            <div class="row"><span>累計収支</span><b class="${moneyClass(s.net)}">${u.placeholder?"—":formatSigned(s.net)}</b></div>
+          </article>`;
+        }).join("");
+      }
+      function renderRecent() {
+        const area=document.getElementById("recentArea");if(!area)return;
+        const recent=entries.slice(0,6);
+        if(!recent.length){area.innerHTML='<div class="empty">まだ記録がありません。最初の1件を入力しよう。</div>';return;}
+        area.innerHTML=recent.map(e=>{
+          const u=urgeLabel(e.urge);
+          return `<div class="record"><div><div class="record-title">${esc(e.ownerName||getName(e.ownerUid))} · ${esc(e.date)} <span class="badge">${u.emoji} ${u.label}</span></div><div class="record-meta">${e.attendance==="went"?"🔴 行った":"🟢 行かなかった"} · 投資 ${formatYen(e.invested)} / 回収 ${formatYen(e.recovered)}</div></div><div class="record-money ${moneyClass(e.net)}">${formatSigned(e.net)}</div></div>`;
+        }).join("");
+      }
+      function fillPersonSelect(select,includeAll=true) {
+        if(!select)return;
+        const old=select.value;
+        const opts=(includeAll?'<option value="all">二人とも</option>':"")+users.map(u=>`<option value="${esc(u.uid)}">${esc(u.name||u.email||"メンバー")}</option>`).join("");
+        select.innerHTML=opts;
+        if([...select.options].some(o=>o.value===old))select.value=old;
+        else select.value=includeAll?"all":(currentUser?.uid||"");
+      }
+      function renderCalendar() {
+        const area=document.getElementById("calendarArea");if(!area)return;
+        const monthInput=document.getElementById("calendarMonth");if(monthInput)monthInput.value=selectedMonth;
+        const person=document.getElementById("calendarPerson");fillPersonSelect(person,true);
+        const [year,month]=selectedMonth.split("-").map(Number);
+        const first=new Date(year,month-1,1);const days=new Date(year,month,0).getDate();
+        const start=(first.getDay()+6)%7;
+        const today=localDateString();
+        let html=["月","火","水","木","金","土","日"].map(d=>`<div class="weekday">${d}</div>`).join("");
+        for(let i=0;i<start;i++)html+='<div class="day dim"></div>';
+        for(let d=1;d<=days;d++){
+          const date=`${year}-${String(month).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+          let dayEntries=entries.filter(e=>e.date===date);
+          const filter=person?.value||"all";
+          if(filter!=="all")dayEntries=dayEntries.filter(e=>e.ownerUid===filter);
+          const dots=dayEntries.map(e=>`<i class="dot ${e.attendance==="went"?"yes":"no"}" title="${esc(e.ownerName||"")}"></i>`).join("");
+          html+=`<div class="day ${date===today?"today":""}"><div class="day-num">${d}</div><div class="dots">${dots}</div></div>`;
+        }
+        area.innerHTML=`<div class="calendar">${html}</div>`;
+      }
+      function renderHistory() {
+        const area=document.getElementById("historyArea");if(!area)return;
+        const person=document.getElementById("historyPerson");fillPersonSelect(person,true);
+        const month=document.getElementById("historyMonth");if(month)month.value=selectedMonth;
+        const filter=person?.value||"all";
+        const list=entries.filter(e=>(e.date||"").startsWith(selectedMonth)&&(filter==="all"||e.ownerUid===filter));
+        const inv=list.reduce((s,e)=>s+Number(e.invested||0),0);
+        const rec=list.reduce((s,e)=>s+Number(e.recovered||0),0);
+        const net=rec-inv;
+        document.getElementById("historyTotals").innerHTML=`<div class="grid stats"><div class="stat"><div class="small">対象月の投資額</div><div class="big">${formatYen(inv)}</div></div><div class="stat"><div class="small">対象月の回収額</div><div class="big">${formatYen(rec)}</div></div><div class="stat" style="grid-column:1/-1"><div class="small">対象月の収支</div><div class="big ${moneyClass(net)}">${formatSigned(net)}</div></div></div>`;
+        if(!list.length){area.innerHTML='<div class="empty">この月の記録はありません。</div>';return;}
+        area.innerHTML=`<table><thead><tr><th>日付</th><th>記録者</th><th>気持ち</th><th>行動</th><th>投資</th><th>回収</th><th>収支</th><th>操作</th></tr></thead><tbody>${list.map(e=>{
+          const u=urgeLabel(e.urge);const canEdit=isAdmin()||e.ownerUid===currentUser.uid;
+          return `<tr><td>${esc(e.date)}</td><td>${esc(e.ownerName||getName(e.ownerUid))}</td><td>${u.emoji} ${u.label}</td><td>${e.attendance==="went"?"🔴 行った":"🟢 行かなかった"}</td><td>${formatYen(e.invested)}</td><td>${formatYen(e.recovered)}</td><td class="${moneyClass(e.net)}"><b>${formatSigned(e.net)}</b></td><td>${canEdit?`<button class="mini-btn" data-edit="${esc(e.id)}">編集</button>`:"—"}</td></tr>`;
+        }).join("")}</tbody></table>`;
+        area.querySelectorAll("[data-edit]").forEach(btn=>btn.addEventListener("click",()=>{
+          const e=entries.find(x=>x.id===btn.dataset.edit);if(!e)return;
+          selectedOwnerUid=e.ownerUid;selectedDate=e.date;lastSavedMessage="";
+          switchTab("home");renderForm();
+        }));
+      }
+      function renderData() {
+        if(!currentUser)return;
+        renderStats();renderRecent();renderCalendar();renderHistory();
+      }
+
+      getRedirectResult(auth).catch(e=>console.error("Google redirect:",e));
+      onAuthStateChanged(auth,async user=>{
+        if(!user){
+          currentUser=null;stopListeners();showLogin();return;
+        }
+        if(!isAllowed(user.email)){
+          await signOut(auth);
+          showLogin("このGoogleアカウントは登録されていません。管理者に登録メールアドレスを確認してください。");
+          return;
+        }
+        currentUser=user;
+        selectedOwnerUid=user.uid;
+        try{
+          await setDoc(doc(db,"users",user.uid),{
+            uid:user.uid,name:user.displayName||user.email,email:user.email,photoURL:user.photoURL||"",updatedAt:serverTimestamp()
+          },{merge:true});
+        }catch(e){
+          showSetupError("ユーザー情報を保存できません。Firestoreのセキュリティルールとメールアドレス設定を確認してください。"+e.message);
+          return;
+        }
+        renderShell();startListeners();
+      });
+    }
+  </script>
+</body>
+</html>
